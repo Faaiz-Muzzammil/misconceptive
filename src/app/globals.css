@@ -1,0 +1,417 @@
+@import "tailwindcss";
+
+/* Dark mode is class based so the theme toggle can override the system. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Short screens: a phone on its side, or with the keyboard open. Sticky bars
+   let go here, so they never cover most of the screen. */
+@custom-variant short (@media (max-height: 30rem));
+
+/* ---------------------------------------------------------------------------
+   Brand tokens (brief section 10). Raw palette first, then semantic roles.
+   Components use the semantic roles only, so dark mode is one swap.
+   `.light` and `.dark` can also be used as islands (a light case file on a
+   dark desk).
+
+   Palette (user direction, 25 Dec 2026): lilac and black, dark by default.
+   Lilac is a light colour, so text on a lilac fill is always black
+   (`brand-fg`). Lilac on white is too faint for text, icons or control
+   edges: use `accent` there, which turns into a deep plum in light mode.
+   Every surface is flat (gradients are banned), so depth comes from solid
+   lilac and black panels, hairlines and the film grain. The text pairs are
+   measured on /dev/tokens and all pass WCAG AA.
+   ------------------------------------------------------------------------ */
+:root {
+  /* Raw palette. Neutrals carry a faint violet tint so they sit with the brand. */
+  --ink: #0a090c;
+  --paper: #fdfcfe;
+  --card: #ffffff;
+  --sand: #f5f1fa;
+  --muted: #5f5869;
+  --line: #e6dff0;
+
+  /* Lilac ramp. Each step has one job. */
+  --lilac-950: #15121b; /* the stage panel, in both themes */
+  --lilac-900: #1e1828; /* badges and pills on white */
+  --lilac-800: #2d243c; /* badges and pills on black */
+  --lilac-700: #5e4487; /* accent text, icons and control edges on white */
+  --lilac-400: #c4afe2; /* the brand fill on white */
+  --lilac-300: #cebde8; /* the brand fill on black */
+  --lilac-200: #ddd0f0; /* accent text on black */
+  --lilac-100: #eee7f8; /* text on the black panels */
+
+  /* Suspect portraits: one flat lilac and black set, the same in both themes. */
+  --figure-skin: #f7f1fc;
+  --figure-shade: #a78fc9;
+  --figure-hair: #131116;
+  --figure-eye: #ffffff;
+  --figure-fold: #554b63;
+  --figure-coat-a: #2d243c;
+  --figure-coat-b: #ffffff;
+  --figure-coat-c: #76589f;
+  --figure-bg: #c4afe2;
+
+  /* Shape */
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --radius-badge: 7px;
+
+  /* Motion: 150 to 400ms. ease-out for state, springs (in Motion) for weight. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 150ms;
+  --dur-base: 240ms;
+  --dur-slow: 400ms;
+
+  /* Film grain, drawn once as an SVG turbulence tile. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Semantic roles · light: white with lilac and black */
+:root,
+.light {
+  --bg: var(--paper);
+  --fg: #131116;
+  --surface: var(--card);
+  --panel: var(--sand);
+  --fg-muted: var(--muted);
+  --panel-muted: #564f60;
+  --hairline: var(--line);
+  --hairline-strong: #cfc4de;
+  --inverse-bg: #131116;
+  --inverse-fg: #ffffff;
+  --accent: var(--lilac-700);
+  --accent-fg: #ffffff;
+  --accent-soft: #eee6f8;
+  --brand: var(--lilac-400);
+  --brand-fg: var(--ink);
+  --brand-ring: rgb(94 68 135 / 0.3);
+  --badge-bg: var(--lilac-900);
+  --badge-fg: var(--lilac-100);
+  --stage-bg: var(--lilac-950);
+  --stage-fg: #f5f2f9;
+  --stage-muted: #c2b8cf;
+  --focus: var(--lilac-700);
+  --grain-opacity: 0.045;
+
+  /* Stack of files: two sheets peeking under the main card. */
+  --shadow-file:
+    0 1px 0 0 var(--hairline),
+    0 6px 0 -3px var(--surface), 0 6px 0 -2px var(--hairline),
+    0 12px 0 -6px var(--surface), 0 12px 0 -5px var(--hairline),
+    0 24px 40px -24px rgb(45 36 60 / 0.28);
+  --shadow-soft: 0 1px 2px rgb(19 17 22 / 0.04), 0 10px 30px -18px rgb(45 36 60 / 0.22);
+  --shadow-lift: 0 1px 0 0 rgb(255 255 255 / 0.6) inset, 0 20px 50px -24px rgb(45 36 60 / 0.32);
+  color-scheme: light;
+  color: var(--fg);
+}
+
+/* Semantic roles · dark, the default: black with lilac */
+/* Screen only: on paper the light tokens apply, because browsers drop dark backgrounds and pale text would vanish. */
+@media screen {
+  .dark {
+    --bg: var(--ink);
+    --fg: #f5f2f9;
+    --surface: #121016;
+    --panel: #1a1720;
+    --fg-muted: #a9a1b5;
+    --panel-muted: #a9a1b5;
+    --hairline: #29242f;
+    --hairline-strong: #40394b;
+    --inverse-bg: #f5f2f9;
+    --inverse-fg: var(--ink);
+    --accent: var(--lilac-200);
+    --accent-fg: var(--ink);
+    --accent-soft: #221b2e;
+    --brand: var(--lilac-300);
+    --brand-fg: var(--ink);
+    --brand-ring: rgb(206 189 232 / 0.3);
+    --badge-bg: var(--lilac-800);
+    --badge-fg: var(--lilac-100);
+    --stage-bg: var(--lilac-950);
+    --stage-fg: #f5f2f9;
+    --stage-muted: #c2b8cf;
+    --focus: var(--lilac-200);
+    --grain-opacity: 0.1;
+    --shadow-file:
+      0 1px 0 0 var(--hairline),
+      0 6px 0 -3px var(--surface), 0 6px 0 -2px var(--hairline),
+      0 12px 0 -6px var(--surface), 0 12px 0 -5px var(--hairline),
+      0 30px 60px -28px rgb(0 0 0 / 0.8);
+    --shadow-soft: 0 1px 0 0 rgb(255 255 255 / 0.035) inset, 0 12px 32px -20px rgb(0 0 0 / 0.7);
+    --shadow-lift: 0 1px 0 0 rgb(255 255 255 / 0.05) inset, 0 30px 60px -30px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(206 189 232 / 0.12);
+    color-scheme: dark;
+    color: var(--fg);
+  }
+}
+
+/* A light island inside a dark area (the white case file on a black desk). */
+.dark .light {
+  --bg: var(--paper);
+  --fg: #131116;
+  --surface: var(--card);
+  --panel: var(--sand);
+  --fg-muted: var(--muted);
+  --panel-muted: #564f60;
+  --hairline: var(--line);
+  --hairline-strong: #cfc4de;
+  --inverse-bg: #131116;
+  --inverse-fg: #ffffff;
+  --accent: var(--lilac-700);
+  --accent-fg: #ffffff;
+  --accent-soft: #eee6f8;
+  --badge-bg: var(--lilac-900);
+  --badge-fg: var(--lilac-100);
+  --focus: var(--lilac-700);
+  --shadow-file:
+    0 1px 0 0 var(--hairline),
+    0 6px 0 -3px var(--surface), 0 6px 0 -2px var(--hairline),
+    0 12px 0 -6px var(--surface), 0 12px 0 -5px var(--hairline),
+    0 40px 70px -30px rgb(0 0 0 / 0.85);
+  --shadow-soft: 0 1px 2px rgb(19 17 22 / 0.06), 0 8px 24px -16px rgb(19 17 22 / 0.18);
+  color-scheme: light;
+  color: var(--fg);
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-sand: var(--sand);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-surface: var(--surface);
+  --color-panel: var(--panel);
+  --color-fg-muted: var(--fg-muted);
+  --color-panel-muted: var(--panel-muted);
+  --color-hairline: var(--hairline);
+  --color-inverse: var(--inverse-bg);
+  --color-inverse-fg: var(--inverse-fg);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-brand: var(--brand);
+  --color-brand-fg: var(--brand-fg);
+  --color-badge: var(--badge-bg);
+  --color-badge-fg: var(--badge-fg);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-figure: var(--figure-bg);
+  --color-stage: var(--stage-bg);
+  --color-stage-fg: var(--stage-fg);
+  --color-stage-muted: var(--stage-muted);
+
+  /* shadcn compatible aliases, so added primitives inherit the brand */
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --color-border: var(--hairline);
+  --color-ring: var(--focus);
+  --color-primary: var(--inverse-bg);
+  --color-primary-foreground: var(--inverse-fg);
+  --color-secondary: var(--panel);
+  --color-secondary-foreground: var(--fg);
+  --color-muted-foreground: var(--fg-muted);
+
+  --font-display: var(--font-display-face), var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, "SFMono-Regular", monospace;
+
+  --radius-card: var(--radius-card);
+  --radius-control: var(--radius-control);
+  --radius-badge: var(--radius-badge);
+
+  --shadow-file: var(--shadow-file);
+  --shadow-soft: var(--shadow-soft);
+  --shadow-lift: var(--shadow-lift);
+
+  /* Fluid type scale. Body never drops below 16px. */
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.3;
+  --text-label--letter-spacing: 0.06em;
+  --text-body: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --text-body--line-height: 1.55;
+  --text-lead: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+  --text-lead--line-height: 1.45;
+  --text-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  --text-h3--line-height: 1.2;
+  --text-h2: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+  --text-h2--line-height: 1.08;
+  --text-h1: clamp(2.25rem, 1.6rem + 3vw, 4rem);
+  --text-h1--line-height: 1.02;
+  --text-h1--letter-spacing: -0.01em;
+  --text-display: clamp(2.75rem, 1.6rem + 5.2vw, 5.75rem);
+  --text-display--line-height: 0.95;
+  /* Bricolage's large optical size is already tight: display needs no negative tracking. */
+  --text-display--letter-spacing: 0em;
+
+  --ease-out: var(--ease-out);
+  --ease-spring: var(--ease-spring);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* In page anchors glide, and land below the 64px sticky header. */
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    text-rendering: optimizeLegibility;
+  }
+  /* The page scrollbar is hidden (user direction). The page still scrolls by
+     wheel, touch and keyboard. Wide tables keep theirs, to show there is more. */
+  html {
+    background: var(--bg);
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
+  }
+  body {
+    position: relative;
+    isolation: isolate;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 {
+    font-weight: 800;
+    /* Bricolage already tightens at large optical sizes, so a light touch is enough. */
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  /* Headings and anything set at heading size use the display face. :where keeps
+     the specificity at zero, so an explicit font-sans or font-mono still wins. */
+  :where(h1, h2, h3, h4, legend, .text-display, .text-h1, .text-h2, .text-h3) {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* Film grain over the background. Behind content, so text stays crisp. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--grain);
+    background-size: 180px 180px;
+    opacity: var(--grain-opacity);
+    mix-blend-mode: soft-light;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--brand);
+    color: var(--brand-fg);
+  }
+}
+
+/* The stage: one flat black panel with grain, for the closing call to action.
+   Solid colour only (gradients are banned). Focus rings turn lilac on it. */
+@utility stage {
+  position: relative;
+  isolation: isolate;
+  background: var(--stage-bg);
+  color: var(--stage-fg);
+  --focus: var(--lilac-200);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background-image: var(--grain);
+    background-size: 180px 180px;
+    opacity: 0.14;
+    mix-blend-mode: soft-light;
+  }
+}
+
+/* First load entrance for the hero, in CSS so it never waits for JavaScript. */
+@utility enter {
+  animation: enter 400ms var(--ease-out) both;
+}
+/* A standing figure steps up into the lineup. */
+@utility step-up {
+  animation: step-up 400ms var(--ease-out) both;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes step-up {
+  from {
+    transform: translateY(70%);
+  }
+}
+
+/* The torch over the hero headline: a flat lilac circle that follows the
+   mouse and shows a black copy of the letters. Off until the pointer arrives. */
+@property --torch-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.torch {
+  position: absolute;
+  inset: -0.6em;
+  padding: 0.6em;
+  background: var(--brand);
+  color: var(--brand-fg);
+  pointer-events: none;
+  user-select: none;
+  clip-path: circle(var(--torch-r) at var(--torch-x, 50%) var(--torch-y, 50%));
+  transition: --torch-r var(--dur-base) var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .torch {
+    display: none;
+  }
+}
+
+/* FAQ answers open smoothly where the browser can animate to auto height.
+   Elsewhere they open instantly, which is fine. */
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details.smooth::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height var(--dur-base) var(--ease-out),
+      content-visibility var(--dur-base) allow-discrete;
+  }
+  details.smooth[open]::details-content {
+    height: auto;
+  }
+}
+
+/* The theme switch turns transitions off for one frame so colours swap at once. */
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}
+
+/* Reduced motion: keep fades, drop movement. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

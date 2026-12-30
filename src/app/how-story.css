@@ -1,0 +1,66 @@
+/* The pinned "Ask. Catch. Solve." stage on the home page.
+   how-story.tsx writes scroll progress into these variables on each step:
+     --text-in, --text-out   words arriving and leaving, 0 to 1
+     --file-in               the case file sliding up onto the pile, 0 to 1
+     --depth                 how many newer files lie on top, 0 to 2
+     --play                  the turn inside the file playing out, 0 to 1
+   Outside this media query nothing is pinned and the steps are a plain list. */
+@media screen and (min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference) {
+  .how-track {
+    height: 380vh;
+  }
+  .how-stage {
+    position: sticky;
+    top: 4rem;
+    height: calc(100vh - 4rem);
+    /* Hides files waiting below the stage; leaves the sides open for shadows. */
+    clip-path: inset(0 -100vw);
+  }
+  .how-steps {
+    height: 100%;
+  }
+  .how-step {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .how-mask {
+    overflow: clip;
+    padding-block: 0.08em;
+  }
+  .how-word {
+    transform: translateY(calc((1 - var(--text-in) - var(--text-out)) * 115%));
+  }
+  .how-copy {
+    opacity: calc(var(--text-in) - var(--text-out));
+    transform: translateY(calc((1 - var(--text-in) - var(--text-out)) * 2rem));
+  }
+
+  .how-file {
+    transform-origin: top;
+    transform: translateY(calc((1 - var(--file-in)) * 100vh - var(--depth) * 1.25rem)) scale(calc(1 - var(--depth) * 0.05));
+  }
+  .how-file > * {
+    border: 1px solid var(--hairline-strong);
+    box-shadow: var(--shadow-lift);
+  }
+  /* A covered file is only an edge in the pile. */
+  .how-file > * > * {
+    opacity: calc(1 - var(--depth));
+  }
+
+  /* The items of a scene follow the scroll here, not a timer. The first item
+     has no --at: it is already on the file as it slides in. */
+  .how-file .enter {
+    --beat: clamp(0, (var(--play) - var(--at, -1) * 0.2) * 5, 1);
+    animation: none;
+    opacity: var(--beat);
+    transform: translateY(calc((1 - var(--beat)) * 1.5rem));
+  }
+  .how-file .how-stamp {
+    --press: clamp(0, (var(--play) - 0.75) * 6, 1);
+    opacity: var(--press);
+    scale: calc(1.7 - var(--press) * 0.7);
+  }
+}

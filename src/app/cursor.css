@@ -1,0 +1,88 @@
+/* ---------------------------------------------------------------------------
+   The detective's cursor. One set for the site, the game and the teacher desk.
+
+   The pointers are real CSS cursors, so they never lag behind the hand.
+   Each is lilac with a black edge, which reads on black, white and lilac, so
+   both themes share it. Colours are written out because an image cannot read
+   our tokens: #cebde8 is lilac 300 and #0a090c is ink.
+   All are 32px: browsers drop larger cursors near the window edge.
+
+   These rules sit outside any layer, so they also win over Tailwind's
+   `cursor-pointer`, `cursor-default` and `cursor-not-allowed`. Keep using
+   those classes as normal. Touch screens and forced colours keep the system
+   cursor.
+   ------------------------------------------------------------------------ */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  :root {
+    --cursor-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M4 3V23L9.2 18.4L12.8 26.4L16.8 24.6L13.2 16.9L20.2 16.4Z' fill='%23cebde8' stroke='%230a090c' stroke-width='1.75' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3, default;
+    /* A magnifying glass. The dot in the lens marks the exact point. */
+    --cursor-inspect: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='none' stroke-linecap='round'%3E%3Cg stroke='%230a090c'%3E%3Cpath d='M19 19L27 27' stroke-width='6.5'/%3E%3Ccircle cx='12' cy='12' r='8.5' stroke-width='5'/%3E%3C/g%3E%3Cg stroke='%23cebde8'%3E%3Cpath d='M19 19L27 27' stroke-width='3.5'/%3E%3Ccircle cx='12' cy='12' r='8.5' stroke-width='2.25'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='1.75' fill='%23cebde8' stroke='%230a090c'/%3E%3C/svg%3E") 12 12, pointer;
+    --cursor-write: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6Q16 6 16 9V23Q16 26 12 26M20 6Q16 6 16 9M20 26Q16 26 16 23' stroke='%230a090c' stroke-width='4.5'/%3E%3Cpath d='M12 6Q16 6 16 9V23Q16 26 12 26M20 6Q16 6 16 9M20 26Q16 26 16 23' stroke='%23cebde8' stroke-width='2'/%3E%3C/svg%3E") 16 16, text;
+    --cursor-blocked: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='none'%3E%3Cg stroke='%230a090c' stroke-width='5.5'%3E%3Ccircle cx='16' cy='16' r='9'/%3E%3Cpath d='M9.6 9.6L22.4 22.4'/%3E%3C/g%3E%3Cg stroke='%23cebde8' stroke-width='2.5'%3E%3Ccircle cx='16' cy='16' r='9'/%3E%3Cpath d='M9.6 9.6L22.4 22.4'/%3E%3C/g%3E%3C/svg%3E") 16 16, not-allowed;
+  }
+
+  html,
+  .cursor-default {
+    cursor: var(--cursor-arrow);
+  }
+  a[href],
+  button,
+  summary,
+  select,
+  input,
+  [role="button"],
+  .cursor-pointer {
+    cursor: var(--cursor-inspect);
+  }
+  textarea,
+  input:not([type="radio"], [type="checkbox"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="file"], [type="color"]) {
+    cursor: var(--cursor-write);
+  }
+  :disabled,
+  [aria-disabled="true"],
+  .cursor-not-allowed {
+    cursor: var(--cursor-blocked);
+  }
+}
+
+/* The click ring. Nothing trails the mouse as it moves. The script in
+   components/cursor/cursor-ping.tsx places it and sets data-on. */
+.cursor-ping {
+  display: none;
+}
+@media screen and (hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  .cursor-ping {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .cursor-ping::before {
+    content: "";
+    position: absolute;
+    inset: -18px;
+    border: 1.5px solid var(--lilac-300);
+    border-radius: 50%;
+    /* The same black edge as the pointers, inside and out. */
+    box-shadow: 0 0 0 1px var(--ink), inset 0 0 0 1px var(--ink);
+    opacity: 0;
+  }
+  /* One ring opens from the exact point of a click. */
+  .cursor-ping[data-on]::before {
+    animation: cursor-ping var(--dur-slow) var(--ease-out);
+  }
+}
+@keyframes cursor-ping {
+  from {
+    opacity: 0.9;
+    scale: 0.5;
+  }
+  to {
+    opacity: 0;
+    scale: 1.3;
+  }
+}
